@@ -61,18 +61,25 @@ function SectionHeading({
   label,
   title,
   description,
+  scrollFill = false,
 }: {
   label: string;
   title: string;
   description?: string;
+  scrollFill?: boolean;
 }) {
+  const heading = (
+    <>
+      {title}
+      <span className="accent">.</span>
+    </>
+  );
   return (
-    <div className="sectionhead reveal">
+    <div className={scrollFill ? "sectionhead" : "sectionhead reveal"}>
       <div>
         <div className="mono accent">{label}</div>
         <h2>
-          {title}
-          <span className="accent">.</span>
+          {scrollFill ? <span className="scroll-fill">{heading}</span> : heading}
         </h2>
       </div>
       {description && <p>{description}</p>}
@@ -193,15 +200,18 @@ export default function Home() {
           <SectionHeading
             label="[ 05 ] &nbsp; About"
             title="A little about me"
+            scrollFill
           />
-          <div className="aboutgrid reveal">
+          <div className="aboutgrid">
             <p className="abouttext">
-              I&apos;m Manas, a full-stack developer interested in the
-              intersection of usable interfaces and{" "}
-              <span className="accent">reliable systems.</span> I enjoy making
-              complex workflows simpler, from the first click to the database.
+              <span className="scroll-fill">
+                I&apos;m Manas, a full-stack developer interested in the
+                intersection of usable interfaces and{" "}
+                <span className="accent">reliable systems.</span> I enjoy making
+                complex workflows simpler, from the first click to the database.
+              </span>
             </p>
-            <div>
+            <div className="reveal">
               <div className="education">
                 <div className="mono muted">2023 — 2025</div>
                 <h3>Master of Computer Application</h3>
