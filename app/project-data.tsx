@@ -1,3 +1,16 @@
+export const nastcStack = [
+  "Next.js",
+  "React",
+  "TypeScript",
+  "Tailwind CSS",
+  "Motion for React",
+  "Lucide React",
+  "EmailJS",
+  "Cloudinary",
+  "OpenNext",
+  "Cloudflare Workers",
+];
+
 export const projects = {
   pos: {
     href: "/projects/kojin-pos",

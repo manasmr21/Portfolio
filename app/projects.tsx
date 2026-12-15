@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LiveSiteLink, projects, Tags } from "./project-data";
+import { LiveSiteLink, nastcStack, projects, Tags } from "./project-data";
 
 function Project({
   id,
@@ -81,10 +81,12 @@ export default function Projects() {
           <span className="mono accent">Public health / Odisha, India</span>
           <h3>NASTC</h3>
           <p>
-            The National Alliance for Sickle Cell and Thalassemia Control
-            shares its work in Odisha and invites visitors to join the
-            alliance or get in touch.
+            Built an interactive blood cell explorer, photo gallery and enquiry
+            form for the National Alliance for Sickle Cell and Thalassemia
+            Control.
           </p>
+          <h4 className="mono">Tech stack &amp; libraries</h4>
+          <Tags tags={nastcStack} />
           <a
             href="https://nastc.org/"
             className="project-button"
