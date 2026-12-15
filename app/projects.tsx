@@ -64,6 +64,38 @@ export default function Projects() {
           <span className="artnum">VICE CHANCELLOR / OVERVIEW</span>
         </div>
       </Project>
+      <article className="project website-project reveal" data-project="nastc">
+        <div className="project-art art3">
+          <span className="artcap">03 / NASTC</span>
+          <Image
+            className="project-screen"
+            src="/nastc-home.webp"
+            width={1920}
+            height={934}
+            sizes="(max-width: 700px) 80vw, 40vw"
+            alt="NASTC homepage"
+          />
+          <span className="artnum">NASTC.ORG / HOME</span>
+        </div>
+        <div className="website-info">
+          <span className="mono accent">Public health / Odisha, India</span>
+          <h3>NASTC</h3>
+          <p>
+            The National Alliance for Sickle Cell and Thalassemia Control
+            shares its work in Odisha and invites visitors to join the
+            alliance or get in touch.
+          </p>
+          <a
+            href="https://nastc.org/"
+            className="project-button"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View NASTC website (opens in a new tab)"
+          >
+            View website <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </article>
     </div>
   );
 }

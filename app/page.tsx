@@ -98,7 +98,7 @@ export default function Home() {
           <SectionHeading
             label="[ 02 ] &nbsp; Selected work"
             title="Built to work"
-            description="Two real-world platforms, with a focus on the challenges behind the interface. Select a project to explore the technical case study."
+            description="Explore two interactive case studies or visit the live sites to see the work in action."
           />
           <Projects />
         </section>
