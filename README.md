@@ -23,7 +23,9 @@ npm.cmd start
 
 ## Editing the portfolio
 
-- Edit the main sections in `app/page.tsx` and project previews and case studies in `app/projects.tsx`.
+- Edit the main sections in `app/page.tsx`, previews in `app/projects.tsx` and shared project details in `app/project-data.tsx`.
+- The case studies live at `/projects/kojin-pos` and `/projects/grievance-management`. Each has its own directory under `app/projects/` and shares `case-study.tsx` and `study.css`.
+- Both projects use `app/projects/walkthrough.tsx`. Edit each project's `flows.ts` to change the steps, captions and simulation links. The image names match WebP files in `public/kojin/` and `public/grievance/`. Operation and scenario names match the labels in `app/systems/kojin.ts` and `app/systems/grievance.ts`. Keep original PNGs outside the public directory and mask identifying details in web copies.
 - Change the email address or résumé path in `app/contact.ts`. The downloadable PDF lives in `public/` and includes contact information.
 - Edit the shared layout and theme in `app/globals.css`. The playground has its own styles in `app/systems/playground.css`.
 

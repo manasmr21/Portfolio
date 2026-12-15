@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Dropdown from "./dropdown";
 import { Diagram, Timeline } from "./systems/diagram";
 import { Icon } from "./systems/icons";
 import { kojin } from "./systems/kojin";
@@ -10,47 +11,45 @@ import { usePlayback } from "./systems/use-playback";
 import "./systems/playground.css";
 
 const projects = [
-  { label: "Kojin POS", operations: kojin },
+  { label: "Kojjin POS", operations: kojin },
   { label: "Grievance", operations: grievance },
 ];
 const number = (value: number) => String(value).padStart(2, "0");
 
-function Picker({
-  label,
-  items,
-  value,
-  change,
-}: {
-  label: string;
-  items: string[];
-  value: number;
-  change: (index: number) => void;
-}) {
-  return (
-    <label className="flow-picker">
-      <span>{label}</span>
-      <select value={value} onChange={(e) => change(Number(e.target.value))}>
-        {items.map((item, i) => (
-          <option key={item} value={i}>
-            {item}
-          </option>
-        ))}
-      </select>
-      <Icon name="down" size={14} />
-    </label>
-  );
-}
+const speeds = [0.5, 1, 1.5, 2];
 
-export default function Playground() {
-  const [project, setProject] = useState(0);
-  const [choice, setChoice] = useState(0);
-  const [branch, setBranch] = useState(0);
+export default function Playground({
+  fixedProject,
+  initialOperation,
+  initialScenario,
+  onOperationChange,
+}: {
+  fixedProject?: "pos" | "grievance";
+  initialOperation?: string;
+  initialScenario?: string;
+  onOperationChange?: (name: string) => void;
+}) {
+  const [project, setProject] = useState(fixedProject === "grievance" ? 1 : 0);
+  const [choice, setChoice] = useState(() =>
+    Math.max(
+      0,
+      projects[project].operations.findIndex(
+        (op) => op.name === initialOperation,
+      ),
+    ),
+  );
+  const { operations } = projects[project];
+  const operation = operations[choice];
+  const [branch, setBranch] = useState(() =>
+    Math.max(
+      0,
+      operation.scenarios.findIndex((item) => item.name === initialScenario),
+    ),
+  );
   const [timeline, setTimeline] = useState(false);
   const [inspector, setInspector] = useState<{ node?: SystemNode }>();
   const selected = inspector?.node;
   const dialog = useRef<HTMLDialogElement>(null);
-  const { operations } = projects[project];
-  const operation = operations[choice];
   const scenario = operation.scenarios[branch];
   const { events } = scenario;
   const player = usePlayback(events.length);
@@ -106,33 +105,44 @@ export default function Playground() {
           {status}
         </span>
       </div>
-      <div className="flow-projects" role="group" aria-label="Select project">
-        {projects.map(({ label }, i) => (
-          <button
-            key={label}
-            aria-pressed={project === i}
-            onClick={() => chooseProject(i)}
-          >
-            <span>{number(i + 1)} /</span> {label}
-          </button>
-        ))}
-      </div>
+      {!fixedProject && (
+        <div className="flow-projects" role="group" aria-label="Select project">
+          {projects.map(({ label }, i) => (
+            <button
+              key={label}
+              aria-pressed={project === i}
+              onClick={() => chooseProject(i)}
+            >
+              <span>{number(i + 1)} /</span> {label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="flow-settings">
-        <Picker
-          label="Operation"
-          items={operations.map((op) => op.name)}
-          value={choice}
-          change={chooseOperation}
-        />
-        <Picker
-          label="Scenario"
-          items={operation.scenarios.map((s) => s.name)}
-          value={branch}
-          change={(i) => {
-            setBranch(i);
-            player.reset();
-          }}
-        />
+        <div className="flow-picker">
+          <span>Operation</span>
+          <Dropdown
+            label="Operation"
+            items={operations.map((op) => op.name)}
+            value={choice}
+            change={(i) => {
+              chooseOperation(i);
+              onOperationChange?.(operations[i].name);
+            }}
+          />
+        </div>
+        <div className="flow-picker">
+          <span>Scenario</span>
+          <Dropdown
+            label="Scenario"
+            items={operation.scenarios.map((s) => s.name)}
+            value={branch}
+            change={(i) => {
+              setBranch(i);
+              player.reset();
+            }}
+          />
+        </div>
       </div>
       <div className="flow-view">
         <div role="group" aria-label="Select view">
@@ -211,20 +221,12 @@ export default function Playground() {
         <button title="Reset" aria-label="Reset" onClick={player.reset}>
           <Icon name="reset" />
         </button>
-        <label>
-          <select
-            aria-label="Simulation speed"
-            value={player.speed}
-            onChange={(e) => player.setSpeed(Number(e.target.value))}
-          >
-            {[0.5, 1, 1.5, 2].map((speed) => (
-              <option key={speed} value={speed}>
-                {speed}×
-              </option>
-            ))}
-          </select>
-          <Icon name="down" size={14} />
-        </label>
+        <Dropdown
+          label="Simulation speed"
+          items={speeds.map((speed) => speed + "×")}
+          value={speeds.indexOf(player.speed)}
+          change={(i) => player.setSpeed(speeds[i])}
+        />
       </div>
 
       <dialog

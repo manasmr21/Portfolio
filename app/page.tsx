@@ -4,6 +4,7 @@ import Header from "./header";
 import PageEffects from "./page-effects";
 import Playground from "./playground";
 import Projects from "./projects";
+import SectionLink from "./section-link";
 
 function Hero() {
   return (
@@ -38,12 +39,12 @@ function Hero() {
             systems.
           </p>
           <div className="actions">
-            <a href="#work" className="primary">
+            <SectionLink section="work" className="primary">
               Explore my work <span>↘</span>
-            </a>
-            <a href="#contact" className="textlink">
+            </SectionLink>
+            <SectionLink section="contact" className="textlink">
               Get in touch ↗
-            </a>
+            </SectionLink>
           </div>
         </div>
         <Playground />
@@ -91,9 +92,9 @@ export default function Home() {
   return (
     <>
       <Header />
-      <main id="home">
+      <main id="home" tabIndex={-1}>
         <Hero />
-        <section id="work" className="section wrap">
+        <section id="work" className="section wrap" tabIndex={-1}>
           <SectionHeading
             label="[ 02 ] &nbsp; Selected work"
             title="Built to work"
@@ -101,7 +102,7 @@ export default function Home() {
           />
           <Projects />
         </section>
-        <section id="experience" className="section wrap">
+        <section id="experience" className="section wrap" tabIndex={-1}>
           <SectionHeading
             label="[ 03 ] &nbsp; Experience"
             title="Learning by doing"
@@ -155,7 +156,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section id="stack" className="section wrap">
+        <section id="stack" className="section wrap" tabIndex={-1}>
           <SectionHeading
             label="[ 04 ] &nbsp; Toolkit"
             title="Across the stack"
@@ -196,7 +197,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section id="about" className="section wrap">
+        <section id="about" className="section wrap" tabIndex={-1}>
           <SectionHeading
             label="[ 05 ] &nbsp; About"
             title="A little about me"

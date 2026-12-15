@@ -25,7 +25,6 @@
   background: var(--surface);
   border: 1px solid #374036;
   box-shadow: 10px 10px 0 var(--panel);
-  overflow: hidden;
   isolation: isolate;
 }
 :root.dark .lab {
@@ -44,12 +43,10 @@
   border-color: #51594d;
   box-shadow: 10px 10px 0 #101210;
 }
-.lab button,
-.lab select {
+.lab button {
   touch-action: manipulation;
 }
 .lab button:focus-visible,
-.lab select:focus-visible,
 .lab summary:focus-visible {
   outline: 2px solid var(--live);
   outline-offset: -2px;
@@ -59,21 +56,6 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-}
-.lab select {
-  appearance: none;
-  color: inherit;
-  background: transparent;
-  font: inherit;
-  border: 0;
-  margin: 0;
-  cursor: pointer;
-  border-radius: 0;
-  text-overflow: ellipsis;
-}
-.lab select option {
-  background: var(--surface);
-  color: var(--bright);
 }
 .flow-heading,
 .flow-projects,
@@ -94,7 +76,7 @@
 .flow-heading h2,
 .flow-status,
 .flow-caption,
-.flow-picker span {
+.flow-picker > span {
   font: 11px/1.3 var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.065em;
@@ -161,7 +143,7 @@
   background: #c4e79a0c;
 }
 .flow-projects button:hover,
-.flow-controls button:not(.run):hover {
+.flow-controls > button:not(.run):hover {
   background: #ffffff0b;
   color: var(--bright);
 }
@@ -171,39 +153,24 @@
   display: grid;
   grid-template-columns: 1.35fr 1fr;
 }
-.flow-picker,
-.flow-controls label {
+.flow-picker {
   position: relative;
   display: block;
   min-width: 0;
 }
-.flow-picker span {
+.flow-picker > span {
   color: var(--dim);
   font-size: 10px;
   display: block;
   margin-bottom: 5px;
 }
-.flow-picker select,
-.flow-controls select {
+.lab .dropdown {
+  --picker-color: var(--live);
+  --picker-bg: var(--surface);
+  --picker-ink: var(--bright);
+  --picker-arrow: 30px;
   font-size: 13px;
-  border: 1px solid #50584e;
-  background: #ffffff04;
-  border-radius: 3px;
-  padding: 0 26px 0 10px;
-  height: 36px;
-  width: 100%;
-}
-.flow-picker svg,
-.flow-controls label svg {
-  position: absolute;
-  bottom: 11px;
-  right: 9px;
-  color: var(--dim);
-  pointer-events: none;
-}
-.flow-picker select:hover,
-.flow-controls select:hover {
-  border-color: var(--dim);
+  border-radius: 4px;
 }
 .flow-view {
   background: var(--map);
@@ -377,7 +344,10 @@
   overflow: auto;
   overscroll-behavior: contain;
   color: var(--text);
-  scrollbar-width: thin;
+  --scroll-size: 10px;
+  --scroll-thumb: var(--trace);
+  --scroll-track: var(--map);
+  --scroll-hover: var(--text);
 }
 .flow-timeline li {
   display: flex;
@@ -470,7 +440,7 @@
   justify-content: start;
   gap: 6px;
 }
-.flow-controls button {
+.flow-controls > button {
   height: 36px;
   min-width: 36px;
   color: var(--dim);
@@ -491,12 +461,10 @@
   outline-color: var(--surface);
   outline-offset: -4px;
 }
-.flow-controls label {
+.flow-controls .dropdown {
   margin-left: auto;
-}
-.flow-controls select {
-  font: 13px var(--mono);
-  min-width: 72px;
+  font-family: var(--mono);
+  width: 80px;
 }
 .flow-inspector {
   width: min(570px, calc(100vw - 28px));
@@ -598,13 +566,10 @@
   .flow-view > div {
     gap: 2px;
   }
-  .flow-picker select {
+  .flow-picker .dropdown {
     font-size: 12px;
-    padding-left: 7px;
-    padding-right: 18px;
-  }
-  .flow-picker svg {
-    right: 4px;
+    --picker-arrow: 24px;
+    --picker-height: 44px;
   }
   .flow-lines {
     min-height: 4lh;
@@ -636,7 +601,7 @@
     gap: 6px;
     grid-template-columns: 1.22fr 1fr;
   }
-  .flow-picker select {
+  .flow-picker .dropdown {
     font-size: 11px;
   }
   .flow-map .node-number {
@@ -666,10 +631,10 @@
     align-items: center;
     grid-template-columns: 74px minmax(0, 1fr);
   }
-  .flow-picker span {
+  .flow-picker > span {
     margin: 0;
   }
-  .flow-picker select {
+  .flow-picker .dropdown {
     font-size: 12px;
   }
 }

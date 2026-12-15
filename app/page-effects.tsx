@@ -93,7 +93,7 @@ function followPointer(follower: HTMLDivElement) {
       follower.classList.add("is-visible");
     }
 
-    const project = target.closest("[data-project]");
+    const project = target.closest(".project-button");
     follower.classList.toggle("is-project", !!project);
     follower.classList.toggle(
       "is-link",

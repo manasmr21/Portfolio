@@ -44,7 +44,8 @@ const submit = step(0, "POST " + orderRoute);
 const valid = step(2, "Zod accepted the item IDs and quantity.");
 const catalog = step(8, "D1 batch • catalog, payments and daily number.");
 const priced = step(7, "(₹120 base + ₹20 variant + ₹10 extra) × 2 = ₹300.");
-const pricedOrder = [submit, access, valid, catalog, priced];
+const orderChecks = [submit, access, valid, catalog];
+const pricedOrder = [...orderChecks, priced];
 const saved = step(6, "D1 batch • save order, payment, items and add-ons.");
 const created = step(0, "201 Created · Refresh the live orders cache.");
 const orderOutput = {
@@ -165,26 +166,45 @@ const redeemInput = {
   customerNumber: "[demo phone]",
   redeemLoyaltyPoints: true,
 };
-function redeem(name: string, balance: number): Scenario {
-  // Sample settings, using the order service's currency redemption rule.
-  const eligible = 300,
-    minimum = 10,
-    rate = 5;
+function redeem(
+  name: string,
+  balance: number,
+  settings = { rate: 5, minimum: 10, quantity: item.quantity, excluded: 0 },
+): Scenario {
+  const { rate, minimum, quantity, excluded } = settings;
+  const eligibleItem = { ...item, quantity };
+  const eligible = eligibleItem.price * eligibleItem.quantity;
+  const subtotal = eligible + excluded;
+  const items = [eligibleItem];
+  if (excluded)
+    items.push({
+      ...item,
+      menuItemId: 8,
+      addOnIds: [],
+      price: excluded,
+      quantity: 1,
+    });
   const discount = balance >= minimum ? Math.min(balance, eligible) : 0;
   const earned = (eligible * rate) / 100;
   return {
     name,
-    input: redeemInput,
+    input: { ...redeemInput, items },
     sql: phoneQuery,
     outcome: "201 Created",
     events: [
-      ...pricedOrder,
-      step(7, `Eligible ₹300. Balance ${balance} pts. Minimum ${minimum}.`),
+      ...orderChecks,
+      excluded
+        ? step(7, `₹${subtotal} total. ₹${excluded} excluded from rewards.`)
+        : priced,
+      step(
+        7,
+        `Eligible ₹${eligible}. Balance ${balance} pts. Minimum ${minimum}.`,
+      ),
       step(
         7,
         discount
-          ? `Redeem ${discount} pts. Pay ₹${eligible - discount}. Earn ${earned} pts.`
-          : "Below minimum. Skip redemption and earn 15 pts.",
+          ? `Redeem ${discount} pts. Pay ₹${subtotal - discount}. Earn ${earned} pts.`
+          : `Below minimum. Skip redemption and earn ${earned} pts.`,
       ),
       step(
         6,
@@ -196,6 +216,7 @@ function redeem(name: string, balance: number): Scenario {
       ...orderOutput,
       data: {
         ...orderOutput.data,
+        subtotalAmount: subtotal,
         eligibleSubtotalAmount: eligible,
         discountAmount: discount,
         pointsEarned: earned,
@@ -214,7 +235,7 @@ const loyalty: Operation = {
           "compute",
           "Loyalty",
           "Order service",
-          "After pricing, a phone number triggers a settings read and customer lookup. Item, menu and group must allow points. When enabled and above or at the minimum, each point covers ₹1 up to the eligible subtotal. Earnings use that subtotal before redemption. An optional cap limits the balance. This sample uses 5% earnings, a 10-point minimum and no cap.",
+          "A phone lookup loads the customer balance and rewards settings. Each point covers ₹1 up to the eligible subtotal. Earnings use that subtotal before redemption. The Café settings scenario uses the screenshot’s 4% rate and one-point minimum. The other examples use 5% and a 10-point minimum.",
         )
       : n,
   ),
@@ -222,6 +243,12 @@ const loyalty: Operation = {
     redeem("Redeem points", 40),
     redeem("Below minimum", 4),
     redeem("Surplus points", 350),
+    redeem("Café settings", 500, {
+      rate: 4,
+      minimum: 1,
+      quantity: 3,
+      excluded: 50,
+    }),
   ],
 };
 
@@ -412,10 +439,15 @@ function print(bill: boolean): Operation {
   const send = step(7, "Wake the printer and stream 32-byte chunks.");
   const done = step(6, "Drain, close the port and show a success toast.");
   const input = {
-    orderId: "ORD-DEMO",
+    orderId: "ORD-DEMO-13",
     ...(bill
-      ? { paymentMethod: "UPI", pointsRedeemed: 40 }
-      : { items: [{ quantity: 2 }] }),
+      ? { paymentMethod: "UPI", pointsRedeemed: 0, total: 225 }
+      : {
+          items: [
+            { name: "Bang Bang Mushroom", quantity: 1 },
+            { name: "Creamy Dumpling", quantity: 1 },
+          ],
+        }),
   };
   return {
     name: bill ? "Print receipt" : "Print kitchen ticket",

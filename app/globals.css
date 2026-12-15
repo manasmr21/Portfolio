@@ -6,6 +6,10 @@
   --accent: #c43b24;
   --panel: #e7e6df;
   --white: #faf9f5;
+  --scroll-thumb: var(--accent);
+  --scroll-track: var(--panel);
+  --scroll-hover: var(--ink);
+  --scroll-size: 12px;
   --mono: "Courier New", monospace;
   --sans: Arial, Helvetica, sans-serif;
   scroll-behavior: smooth;
@@ -28,6 +32,39 @@ body {
   --accent: #ff765c;
   --panel: #242824;
   --white: #202320;
+}
+@media (forced-colors: none) {
+  /* Keep native scrolling, including keyboard navigation and touch gestures. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+    .dropdown-list,
+    .flow-timeline {
+      scrollbar-width: thin;
+    }
+  }
+  ::-webkit-scrollbar {
+    width: var(--scroll-size);
+    height: var(--scroll-size);
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: var(--scroll-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    min-height: 32px;
+    min-width: 32px;
+    border: 2px solid var(--scroll-track);
+    border-radius: 999px;
+    background: var(--scroll-thumb);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--scroll-thumb) 70%, var(--scroll-hover));
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--scroll-hover);
+  }
 }
 a {
   color: inherit;
@@ -188,7 +225,8 @@ nav {
 }
 .hero h1 > span {
   display: block;
-  overflow: hidden;
+  /* Leave room for the tails of the p and g below the reveal line. */
+  clip-path: inset(0 0 -0.14em);
   padding: 0.07em 0.1em 0.09em 0;
 }
 .hero h1 b {
@@ -207,7 +245,7 @@ nav {
 }
 @keyframes rise {
   from {
-    transform: translateY(110%);
+    transform: translateY(135%);
   }
   to {
     transform: translateY(0);
@@ -302,6 +340,30 @@ nav {
   position: absolute;
   inset: 0;
 }
+.project-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.live-site {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.live-site:hover {
+  color: var(--ink);
+}
 .project-art {
   aspect-ratio: 1.45;
   position: relative;
@@ -335,111 +397,21 @@ nav {
   font: 10px var(--mono);
   color: #414942;
 }
-.mock {
+.project-screen {
   width: 79%;
   height: 72%;
-  background: #fbfaf5;
-  color: #252723;
+  object-fit: cover;
+  object-position: top;
   border-radius: 5px;
   box-shadow: 0 12px 35px #1113;
-  display: grid;
-  grid-template-columns: 22% 1fr;
-  overflow: hidden;
   transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
   transform: rotate(-3deg) translateY(7px);
-  font-size: clamp(7px, 0.9vw, 13px);
 }
-.project:hover .mock {
-  transform: rotate(0) scale(1.04);
-}
-.mockaside {
-  background: #252b24;
-  color: #e7e8df;
-  padding: 12px 9px;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  font-size: 0.76em;
-}
-.mockaside strong {
-  font-size: 1.5em;
-  letter-spacing: -0.07em;
-  margin-bottom: 8px;
-}
-.mockaside span {
-  opacity: 0.7;
-}
-.mockaside .selected {
-  opacity: 1;
-  color: #d4ed9f;
-}
-.mockmain {
-  padding: 12px;
-  overflow: hidden;
-}
-.mocktitle {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #ddd;
-  padding-bottom: 7px;
-}
-.mocktitle b {
-  font-size: 1.25em;
-}
-.mocktitle span {
-  font-size: 0.7em;
-  color: #71766f;
-}
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-top: 10px;
-}
-.tile {
-  background: #ecebe4;
-  border: 1px solid #ddded4;
-  padding: 8px 6px;
-  min-height: 47px;
-  font-size: 0.75em;
-}
-.tile b {
-  display: block;
-  font-size: 1.4em;
-  margin: 5px 0;
-}
-.order {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid #dedfd8;
-  padding: 8px 0;
-  font-size: 0.77em;
-}
-.order i {
-  font-style: normal;
-  color: #41713d;
-}
-.mock2 {
+.art2 .project-screen {
   transform: rotate(3deg) translateY(7px);
 }
-.mock2 .mockaside {
-  background: #23463e;
-}
-.mock2 .selected {
-  color: #b0e5c9;
-}
-.ticket {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
-  border: 1px solid #dadfd8;
-  padding: 7px;
-  margin-top: 6px;
-  font-size: 0.75em;
-}
-.ticket small {
-  color: #597d6a;
+.project:hover .project-screen {
+  transform: rotate(0) scale(1.04);
 }
 .projectmeta {
   display: flex;
@@ -679,29 +651,12 @@ dialog::backdrop {
   font-size: 24px;
 }
 .dialog-inner h2 {
-  font-size: clamp(32px, 5vw, 56px);
   letter-spacing: -0.06em;
   line-height: 1.05;
   margin: 24px 0 15px;
 }
 .dialog-inner p {
-  line-height: 1.7;
   color: var(--muted);
-}
-.dialog-inner .tags {
-  margin: 20px 0 28px;
-}
-.detail {
-  border-top: 1px solid var(--line);
-  padding: 14px 0;
-}
-.detail h3 {
-  font-size: 17px;
-  margin: 0;
-}
-.detail p {
-  font-size: 14px;
-  margin: 7px 0;
 }
 .toast {
   position: fixed;
@@ -819,9 +774,6 @@ dialog::backdrop {
   .projects {
     grid-template-columns: 1fr;
     gap: 36px;
-  }
-  .mock {
-    font-size: clamp(8px, 2vw, 13px);
   }
   .experience,
   .aboutgrid {

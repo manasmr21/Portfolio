@@ -10,8 +10,14 @@ const auth = node(
 const ticket = {
   category_id: "2",
   sub_category_id: "4",
-  subject: "Reading room",
-  description: "The reading room lights need repair.",
+  subject: "Low water pressure",
+  description: "Water pressure has dropped in the hostel washrooms.",
+};
+const scholarship = {
+  category_id: "5",
+  sub_category_id: "8",
+  subject: "Scholarship verification delayed",
+  description: "My application has been pending for over 60 days.",
 };
 const post = step(0, "POST /grievances · multipart form");
 const checks = [
@@ -21,21 +27,37 @@ const checks = [
   step([3, 4, 5], "Read category, subcategory and active status in parallel."),
 ];
 const fallback = step(8, "No exact rule. Try the category-wide rule.");
-function submit(name: string, categoryOnly = false, assigned = true): Scenario {
+function submit(
+  name: "Exact rule" | "Category fallback" | "No employee",
+): Scenario {
+  const categoryOnly = name === "Category fallback";
+  const assigned = name !== "No employee";
+  const employees = categoryOnly
+    ? ["[HOD ID]", "[coordinator ID]"]
+    : assigned
+      ? ["[assistant superintendent ID]"]
+      : [];
   return {
     name,
-    input: ticket,
+    input: categoryOnly ? scholarship : ticket,
     outcome: "201 Created",
     events: [
       ...checks,
       ...(categoryOnly ? [fallback] : []),
       step(
         8,
-        assigned
-          ? "Resolve role targets in scope. Select one employee."
-          : "Rule found but no employee matched. Leave unassigned.",
+        categoryOnly
+          ? "Fill both groups. Assign the HOD and coordinator."
+          : assigned
+            ? "Assign the hostel’s Assistant Superintendent."
+            : "Rule found but no employee matched. Leave unassigned.",
       ),
-      step(7, "Set the priority deadline and insert a level 1 ticket."),
+      step(
+        7,
+        categoryOnly
+          ? "Create an Urgent ticket with a 36-hour deadline."
+          : "Create an Emergency ticket with a 24-hour deadline.",
+      ),
       step(
         7,
         assigned
@@ -45,7 +67,7 @@ function submit(name: string, categoryOnly = false, assigned = true): Scenario {
       step(
         6,
         assigned
-          ? "Record CREATE. Notify the assignee and admins."
+          ? "Record CREATE. Notify assigned staff and admins."
           : "Record CREATE and notify admins.",
       ),
       step(6, "201 Created · Return the enriched ticket."),
@@ -55,7 +77,7 @@ function submit(name: string, categoryOnly = false, assigned = true): Scenario {
       message: "Grievance created successfully",
       data: {
         current_escalation_level: 1,
-        current_assigned_employee_id: assigned ? ["[employee ID]"] : [],
+        current_assigned_employee_id: employees,
       },
     },
   };
@@ -70,7 +92,7 @@ const submission: Operation = {
       "screen",
       "Student",
       "React · Axios",
-      "Send category, subcategory, subject and description as FormData. A file is optional for this example. On success, show the public ticket number.",
+      "The sample shows the shared FormData fields. Water supply accepts an optional file. Scholarship also requires a graduation year, application date and proof. On success, show the public ticket number.",
     ),
     auth,
     node(
@@ -125,8 +147,8 @@ const submission: Operation = {
   ],
   scenarios: [
     submit("Exact rule"),
-    submit("Category fallback", true),
-    submit("No employee", false, false),
+    submit("Category fallback"),
+    submit("No employee"),
     {
       name: "No routing rule",
       input: ticket,

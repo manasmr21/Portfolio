@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { resumeUrl } from "./contact";
+import SectionLink, { useSectionNavigation } from "./section-link";
 
 const sections = ["Work", "Experience", "Stack", "About", "Contact"];
 
 export default function Header() {
+  useSectionNavigation();
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [active, setActive] = useState("");
@@ -61,27 +63,28 @@ export default function Header() {
             }
           }}
         >
-          <a
+          <SectionLink
             className="brand"
-            href="#home"
+            section="home"
             aria-label="Home"
             onClick={() => setOpen(false)}
           >
             mmr<span>.</span>
-          </a>
+          </SectionLink>
           <div className={open ? "navlinks open" : "navlinks"} id="navlinks">
             {sections.map((label) => {
               const id = label.toLowerCase();
               return (
-                <a
+                <SectionLink
                   key={id}
-                  href={"#" + id}
+                  section={id}
+                  local={id === "contact"}
                   className={active === id ? "active" : undefined}
                   aria-current={active === id ? "location" : undefined}
                   onClick={() => setOpen(false)}
                 >
                   {label}
-                </a>
+                </SectionLink>
               );
             })}
           </div>

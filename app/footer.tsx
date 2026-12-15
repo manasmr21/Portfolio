@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { email, resumeUrl } from "./contact";
+import SectionLink from "./section-link";
 
 function Clock() {
   const [time, setTime] = useState("");
@@ -56,7 +57,7 @@ export default function Footer() {
 
   return (
     <>
-      <footer id="contact" className="contact">
+      <footer id="contact" className="contact" tabIndex={-1}>
         <div className="wrap">
           <div className="mono">
             [ 06 ] &nbsp; Contact / available for full-stack roles
@@ -87,7 +88,9 @@ export default function Footer() {
           <div className="footerline mono">
             <span>© 2026 Manas Manthan Rout</span>
             <Clock />
-            <a href="#home">Back to top ↑</a>
+            <SectionLink section="home" local>
+              Back to top ↑
+            </SectionLink>
           </div>
         </div>
       </footer>
